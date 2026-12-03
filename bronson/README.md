@@ -36,7 +36,7 @@ Los comandos siguientes se ejecutan **desde esta carpeta**.
    | `DOMAIN=localhost` | Dominio utilizado por Caddy y los workspaces. |
    | `OPENROUTER_API_KEY` | Clave que reciben los workspaces para usar OpenRouter; puede quedar vacía si no se utiliza. |
 
-   No compartas ni subas tu `.env` si contiene claves. Las variables exportadas en la shell tienen prioridad sobre las de `.env`. `PROJECT` determina los hosts, pero no cambia el nombre del proyecto Compose, que está fijado como `ai-agent-isolation-workshop`.
+   No compartas ni subas tu `.env` si contiene claves. Las variables exportadas en la shell tienen prioridad sobre las de `.env`. `PROJECT` determina los hosts, pero no cambia el nombre del proyecto Compose, que está fijado como `bronson`.
 
 3. Validá la configuración y levantá los servicios:
 
@@ -121,7 +121,7 @@ Si el workspace solo contiene `public/` y no se sembró el ejemplo, comprobá qu
 
 ### Migrar desde la red anterior
 
-Si ya tenías el stack con la red `ai-agent-isolation-workshop-net`, actualizá los servicios de Compose desde esta carpeta:
+Si ya tenías el stack con la red `bronson-net`, actualizá los servicios de Compose desde esta carpeta:
 
 ```sh
 docker compose up -d
@@ -132,17 +132,17 @@ Compose crea la red `bronson` y recrea los servicios que necesiten cambiar de re
 Inspeccioná los contenedores que queden en la red anterior:
 
 ```sh
-docker network inspect ai-agent-isolation-workshop-net --format '{{range .Containers}}{{println .Name}}{{end}}'
+docker network inspect bronson-net --format '{{range .Containers}}{{println .Name}}{{end}}'
 ```
 
 Para cada workspace dinámico que quieras conservar activo, conectalo a la red nueva y luego desconectalo de la anterior. Por ejemplo, para `workspace-user2`:
 
 ```sh
 docker network connect bronson workspace-user2
-docker network disconnect ai-agent-isolation-workshop-net workspace-user2
+docker network disconnect bronson-net workspace-user2
 ```
 
-Después verificá que el editor y la preview del usuario respondan. Una vez que hayas revisado y migrado todos los contenedores, podés eliminar la red anterior con `docker network rm ai-agent-isolation-workshop-net` si ya no tiene contenedores conectados. No hace falta eliminar los volúmenes de los usuarios.
+Después verificá que el editor y la preview del usuario respondan. Una vez que hayas revisado y migrado todos los contenedores, podés eliminar la red anterior con `docker network rm bronson-net` si ya no tiene contenedores conectados. No hace falta eliminar los volúmenes de los usuarios.
 
 ## Detener el stack y persistencia
 

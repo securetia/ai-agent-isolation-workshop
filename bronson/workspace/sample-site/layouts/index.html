@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ .Site.Title }}</title>
   <style>
-    :root { color-scheme: dark; }
+    :root { color-scheme: light; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -15,19 +15,20 @@
       padding: 2rem;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.6;
-      color: #e2e8f0;
+      color: #3A3A40;
       background:
-        radial-gradient(circle at 15% 15%, #1d4ed833, transparent 40%),
-        radial-gradient(circle at 85% 85%, #0e749033, transparent 40%),
-        #020617;
+        radial-gradient(circle at 15% 15%, #82142614, transparent 42%),
+        radial-gradient(circle at 85% 85%, #C81C3812, transparent 42%),
+        #FAF5F6;
     }
     main {
       width: min(680px, 100%);
       padding: 2.5rem;
-      border: 1px solid #334155;
+      border: 1px solid #E0E0E4;
+      border-top: 5px solid #821426;
       border-radius: 1.25rem;
-      background: #0f172acc;
-      box-shadow: 0 25px 80px #0008;
+      background: #FFFFFF;
+      box-shadow: 0 20px 60px #16070C14;
     }
     .eyebrow {
       margin: 0 0 .75rem;
@@ -35,28 +36,40 @@
       font-weight: 700;
       letter-spacing: .16em;
       text-transform: uppercase;
-      color: #38bdf8;
+      color: #821426;
     }
     h1 {
       margin: 0 0 1rem;
       font-size: clamp(2rem, 5vw, 3rem);
       line-height: 1.1;
       letter-spacing: -.03em;
+      color: #1A1A1C;
     }
-    a { color: #7dd3fc; }
+    strong { color: #1A1A1C; }
+    a { color: #821426; }
+    a:hover { color: #C81C38; }
     code {
       padding: .12rem .35rem;
-      border: 1px solid #334155;
+      border: 1px solid #E0E0E4;
       border-radius: .35rem;
-      background: #1e293b;
-      color: #bae6fd;
+      background: #EEEEF2;
+      color: #821426;
       font-size: .9em;
     }
+    blockquote {
+      margin: 1.5rem 0;
+      padding: 1rem 1.25rem;
+      border-left: 4px solid #821426;
+      border-radius: .375rem;
+      background: #FAF5F6;
+      color: #821426;
+    }
+    blockquote strong { color: #821426; }
     .hint {
       margin: 1.75rem 0 0;
       padding-top: 1.25rem;
-      border-top: 1px solid #1e293b;
-      color: #94a3b8;
+      border-top: 1px solid #E0E0E4;
+      color: #6E6E76;
       font-size: .92rem;
     }
   </style>

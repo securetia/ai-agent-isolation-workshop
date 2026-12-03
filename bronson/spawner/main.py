@@ -136,8 +136,8 @@ async def provision_workspace(
         )
 
     username = sanitize_username(raw_user)
-    container_name = f"workspace-{username}"
-    volume_name = f"vol_workspace_{username}"
+    container_name = f"{PROJECT}-workspace-{username}"
+    volume_name = f"{PROJECT}-workspace-{username}"
 
     # 3. Ciclo de Docker: Verificar o Crear
     container = None

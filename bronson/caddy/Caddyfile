@@ -6,7 +6,7 @@
 	http_port 8080
 	https_port 8443
 	auto_https disable_redirects
-	debug
+	# debug
 	order authenticate before respond
 	order authorize before reverse_proxy
 
@@ -79,7 +79,7 @@ dev.{$PROJECT}.{$DOMAIN} {
 
 		reverse_proxy /provision* spawner:5000
 
-		reverse_proxy workspace-{header.X-Token-Subject}:8080 {
+		reverse_proxy {$PROJECT}-workspace-{header.X-Token-Subject}:8080 {
 			header_up Host {host}
 			header_up X-Real-IP {remote_host}
 			header_up Upgrade {http.request.header.Upgrade}
@@ -97,14 +97,14 @@ preview.{$PROJECT}.{$DOMAIN} {
 		reverse_proxy /provision* spawner:5000
 
 		@livereload path /livereload*
-		reverse_proxy @livereload workspace-{header.X-Token-Subject}:1313 {
+		reverse_proxy @livereload {$PROJECT}-workspace-{header.X-Token-Subject}:1313 {
 			header_up Host {host}
 			header_up X-Real-IP {remote_host}
 			header_up Upgrade {http.request.header.Upgrade}
 			header_up Connection {http.request.header.Connection}
 		}
 
-		reverse_proxy workspace-{header.X-Token-Subject}:1313 {
+		reverse_proxy {$PROJECT}-workspace-{header.X-Token-Subject}:1313 {
 			header_up Host {host}
 			header_up X-Real-IP {remote_host}
 		}
