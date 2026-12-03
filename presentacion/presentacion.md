@@ -599,6 +599,13 @@ find . -exec /bin/sh \;
 
 > **PoC:** Esto es sólo una prueba de concepto para demostrar lo que se puede hacer. No es un proyecto productivo.
 
+
+---
+
+## Bronson: Arquitectura General
+
+![h:460 center](./bronson-arquitectura.jpeg)
+
 ---
 
 ## Bronson: Arquitectura General
