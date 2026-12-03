@@ -1,0 +1,88 @@
+name: ai-agent-isolation-workshop
+
+services:
+  caddy:
+    build: ./caddy
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    environment:
+      - DOMAIN=${DOMAIN}
+      - PROJECT=${PROJECT}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - bronson
+    restart: unless-stopped
+
+  spawner:
+    build: ./spawner
+    environment:
+      - DOMAIN=${DOMAIN}
+      - PROJECT=${PROJECT}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - WORKSPACE_IMAGE=ai-agent-isolation-workshop-workspace:latest
+      - NETWORK_NAME=bronson
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./spawner/main.py:/app/main.py # solo para facilitar el desarrollo
+    networks:
+      - bronson
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  workspace:
+    #runtime: runsc # Descomentar si queremos usar gVisor
+    build:
+      context: ./workspace
+      args:
+        USER_UID: 2000
+        USER_GID: 2000
+    container_name: workspace-user1
+    user: "2000:2000"
+    volumes:
+      - vol_workspace_user1:/home/user/workspace
+      - ./workspace/supervisord.conf:/etc/supervisor/conf.d/supervisord.conf:ro
+    environment:
+      - DOMAIN=${DOMAIN}
+      - PROJECT=${PROJECT}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - USER_ID=user1
+    security_opt:
+      - no-new-privileges:true   # Impide escalar privilegios mediante binarios SUID/SGID
+    cap_drop:
+      - ALL                      # Quita todas las Linux Capabilities por defecto
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE # No es necesario si usamos gVisor
+    mem_limit: 1500m
+    cpus: 2.0
+    networks:
+      - bronson
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  caddy_config:
+  caddy_data:
+  vol_workspace_user1:
+    name: vol_workspace_user1
+
+networks:
+  bronson:
+    name: bronson
+    driver: bridge

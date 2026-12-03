@@ -1,0 +1,112 @@
+# Requiere PROJECT y DOMAIN (docker-compose.yml).
+# Hosts: auth|dev|preview.${PROJECT}.${DOMAIN}; localhost redirige a dev.
+{
+	admin off
+	local_certs
+	http_port 8080
+	https_port 8443
+	auto_https disable_redirects
+	debug
+	order authenticate before respond
+	order authorize before reverse_proxy
+
+	security {
+		local identity store local_users {
+			realm local
+			path /data/caddy/users.json
+
+			user user1 {
+				name "user1"
+				email user1@localhost
+				password "password1!"
+				roles authp/user
+			}
+			user user2 {
+				name "user2"
+				email user2@localhost
+				password "password2!"
+				roles authp/user
+			}
+		}
+
+		authentication portal company_portal {
+			crypto default token lifetime 3600
+			enable identity store local_users
+
+			cookie domain {$PROJECT}.{$DOMAIN}
+
+			ui {
+				theme basic
+				links {
+					"VS Code (Agente)" "https://dev.{$PROJECT}.{$DOMAIN}:8443/provision" target_blank icon "code"
+					"Vista Previa Hugo" "https://preview.{$PROJECT}.{$DOMAIN}:8443/provision" target_blank icon "eye"
+				}
+			}
+		}
+
+		authorization policy allow_corporate {
+			set auth url https://auth.{$PROJECT}.{$DOMAIN}:8443
+			allow roles authp/user
+			inject headers with claims
+		}
+	}
+}
+
+localhost {
+	tls internal
+	redir https://dev.{$PROJECT}.{$DOMAIN}:8443{uri} temporary
+}
+
+# HTTP -> HTTPS en 8443 (el redirect automático de Caddy apunta a 443).
+http://localhost, http://auth.{$PROJECT}.{$DOMAIN}, http://dev.{$PROJECT}.{$DOMAIN}, http://preview.{$PROJECT}.{$DOMAIN} {
+	redir https://{http.request.host}:8443{http.request.uri} permanent
+}
+
+# 1. Subdominio de Autenticación
+auth.{$PROJECT}.{$DOMAIN} {
+	tls internal
+	authenticate with company_portal
+}
+
+# 2. Entorno del Agente / Workspace dinámico
+dev.{$PROJECT}.{$DOMAIN} {
+	tls internal
+	route {
+		# authorize debe ir DENTRO del route y antes del proxy: si queda a nivel
+		# de sitio, Caddy ordena el bloque route antes y el proxy se ejecuta sin
+		# autenticación.
+		authorize with allow_corporate
+
+		reverse_proxy /provision* spawner:5000
+
+		reverse_proxy workspace-{header.X-Token-Subject}:8080 {
+			header_up Host {host}
+			header_up X-Real-IP {remote_host}
+			header_up Upgrade {http.request.header.Upgrade}
+			header_up Connection {http.request.header.Connection}
+		}
+	}
+}
+
+# 3. Vista Previa de Hugo
+preview.{$PROJECT}.{$DOMAIN} {
+	tls internal
+	route {
+		authorize with allow_corporate
+
+		reverse_proxy /provision* spawner:5000
+
+		@livereload path /livereload*
+		reverse_proxy @livereload workspace-{header.X-Token-Subject}:1313 {
+			header_up Host {host}
+			header_up X-Real-IP {remote_host}
+			header_up Upgrade {http.request.header.Upgrade}
+			header_up Connection {http.request.header.Connection}
+		}
+
+		reverse_proxy workspace-{header.X-Token-Subject}:1313 {
+			header_up Host {host}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}

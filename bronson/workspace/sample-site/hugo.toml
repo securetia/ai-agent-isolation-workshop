@@ -1,0 +1,4 @@
+baseURL = 'https://preview.bronson.localhost:8443/'
+locale = 'es'
+title = 'Workspace de ejemplo'
+disableKinds = ['taxonomy', 'term']
