@@ -4,7 +4,7 @@ theme: securetia
 paginate: true
 size: 16:9
 header: "Securetia · Aislamiento de Agentes de IA: Estrategias de Confinamiento en la Organización"
-footer: "Fabian Martinez Portantier | Co-Founder & CTO | www.securetia.com"
+footer: "Fabian Martinez Portantier | Co-Founder & CTO | fportantier @ securetia.com | www.securetia.com"
 ---
 
 # Aislamiento de Agentes de IA: Estrategias de Confinamiento en la Organización
@@ -692,3 +692,5 @@ dev.{$PROJECT}.{$DOMAIN} {
 # No apagues el loop autónomo: encerralo
 > 
 > Repositorio y demos: [https://github.com/securetia/ai-agent-isolation-workshop](https://www.google.com/search?q=https://github.com/securetia/ai-agent-isolation-workshop)
+
+# Muchas Gracias!
