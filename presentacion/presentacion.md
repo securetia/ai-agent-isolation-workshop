@@ -264,6 +264,17 @@ Los agentes convierten salida probabilística de un LLM en comandos determinista
 
 ---
 
+## Si usás Docker Sandbox, pero:
+
+1. **El agente tiene credenciales de base de datos**
+2. **Los permisos que tiene sobre la base son de administrador**
+3. **Esa base de datos es productiva**
+4. **No hay backups de la base**
+
+> **Estarías generando las condiciones ideales para un problame grave**
+
+---
+
 ## Conclusiones: Tres Reglas para Confinar Agentes
 
 1. **Assume RCE** ➔ *Los prompts no son un perímetro; diseñá asumiendo que el modelo será engañado.*
